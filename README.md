@@ -101,8 +101,6 @@ Review-queue planning under an explicit capacity and cost assumption, scenario o
 
 **Concentration.** The 279-customer pool holds 38.78% of refund value (₹377,892 of ₹974,344). This is a descriptive result.
 
-**Label independence.** An Isolation Forest fitted on behaviour only — no labels, no rule score — reaches 0.981 ROC-AUC against the planted labels, but shares only 137 of 279 customers with the rule pool. The rule's eligibility gate misses high-risk behaviour the forest finds; that disagreement is the review queue. Because the generator draws behaviour from the label, this measures consistency, not real-world fraud skill ([report](reports/label_independent_anomaly.md)).
-
 **Volume-band context.** 113 of the 279 flagged customers are at or below their volume band's P95 refund-rate baseline. The eligibility rule is applied before the baseline comparison, so this result describes the pool only. It is not a measured false-positive rate.
 
 **Policy comparison** (assumed costs, planted labels):
