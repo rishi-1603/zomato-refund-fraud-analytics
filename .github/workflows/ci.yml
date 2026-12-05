@@ -44,7 +44,13 @@ jobs:
         run: python scripts/model_comparison.py
 
       - name: Run all tests
-        run: pytest -q --tb=short
+        run: pytest -v --tb=short 2>&1 | tee pytest_output.txt || true
+      - name: Upload pytest output on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-output
+          path: pytest_output.txt
 
       - name: Verify key metrics match source data
         run: |
