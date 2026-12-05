@@ -29,11 +29,12 @@ jobs:
 
       - name: Security scan (no secrets in tracked files)
         run: |
-          # Check for common secret patterns
-          ! grep -r "github_pat_" . --exclude-dir=.git --exclude="*.md" || true
-          ! grep -r "sk-" . --exclude-dir=.git --exclude="*.md" || true
-          ! grep -r "AQ\." . --exclude-dir=.git --exclude="*.md" || true
-          ! grep -r "vcp_" . --exclude-dir=.git --exclude="*.md" || true
+          # High-signal credential shapes only. .github is excluded because this
+          # file necessarily contains the patterns it searches for.
+          if git grep -n -E 'github_pat_|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----' -- . ':(exclude).github' ':(exclude)*.md'; then
+            echo "Potential secret found in tracked files"
+            exit 1
+          fi
           echo "Secret scan passed"
 
       - name: Validate risk score against planted ground truth
@@ -50,13 +51,13 @@ jobs:
 
       - name: Verify key metrics match source data
         run: |
-          python -c "
-import pandas as pd
-o = pd.read_csv('data/processed/zomato_with_refunds.csv')
-o['Order_Date'] = pd.to_datetime(o['Order_Date'], dayfirst=True)
-assert len(o) == 45584, f'Orders: {len(o)}'
-assert o['Customer_ID'].nunique() == 9895, f'Customers: {o[\"Customer_ID\"].nunique()}'
-assert int(o['Refund_Requested'].sum()) == 3596, f'Refunds: {int(o[\"Refund_Requested\"].sum())}'
-assert round(o['Refund_Amount'].sum(), 2) == 974343.55, f'Amount: {round(o[\"Refund_Amount\"].sum(), 2)}'
-print('All source metrics verified')
-"
+          python - <<'PY'
+          import pandas as pd
+          o = pd.read_csv('data/processed/zomato_with_refunds.csv')
+          o['Order_Date'] = pd.to_datetime(o['Order_Date'], dayfirst=True)
+          assert len(o) == 45584, f"Orders: {len(o)}"
+          assert o['Customer_ID'].nunique() == 9895, f"Customers: {o['Customer_ID'].nunique()}"
+          assert int(o['Refund_Requested'].sum()) == 3596, f"Refunds: {int(o['Refund_Requested'].sum())}"
+          assert round(o['Refund_Amount'].sum(), 2) == 974343.55, f"Amount: {round(o['Refund_Amount'].sum(), 2)}"
+          print('All source metrics verified')
+          PY
