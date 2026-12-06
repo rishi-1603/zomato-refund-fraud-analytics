@@ -1,6 +1,6 @@
 # Deployment Notes — Zomato Refund Fraud Analytics
 
-> **Status**: Core CI ✅ green • Dashboard runs on Streamlit Cloud • Keep-alive workflow active
+> **Status**: Core CI ✅ green • Dashboard **LIVE** at `https://zomato-refund-fraud-analytics-3xu24nq5hwbml78hkyirje.streamlit.app/` • Keep-alive workflow active
 
 ---
 
@@ -21,7 +21,7 @@
 
 | Service | Config Present? | What Owner Must Do | Blocked? |
 |---------|-----------------|-------------------|----------|
-| **Streamlit Cloud** | `requirements.txt` + `.streamlit/config.toml` ✅ | Connect repo at share.streamlit.io; main branch → `dashboard/app.py` | Dashboard URL unverified in this audit |
+| **Streamlit Cloud** | `requirements.txt` + `.streamlit/config.toml` ✅ | **LIVE** at `https://zomato-refund-fraud-analytics-3xu24nq5hwbml78hkyirje.streamlit.app/` | ✅ Verified 303→auth (normal Streamlit Cloud flow) |
 | **CodeRabbit Reviews** | Config exists | Run `coderabbit auth login` once (CLI currently signed out) | PR reviews unavailable until auth |
 | **GitHub PATs** | — | Two PATs pasted in chat history — **rotate immediately** | Security risk |
 
@@ -107,7 +107,7 @@ test (ubuntu-latest, Python 3.11) — NO pip cache
 ## Known Limitations (Honest Disclosure)
 
 1. **Anomaly feature reverted** — The label-independent anomaly detector (claimed AUC 0.9806) was removed in `0694cfe` because it broke CI dependency resolution. No replacement exists currently.
-2. **Streamlit Cloud URL in keep-alive** — `keep-awake.yml` hardcodes `zomato-refund-fraud-analytics-3xu24nq5hwbml78hkyirje.streamlit.app`; update if redeployed.
+2. **Streamlit Cloud URL in keep-alive** — `keep-awake.yml` has correct URL `zomato-refund-fraud-analytics-3xu24nq5hwbml78hkyirje.streamlit.app`; update only if redeployed to new subdomain.
 3. **CodeRabbit unsigned** — Owner must run interactive login.
 4. **Two GitHub PATs exposed in chat** — Rotate at github.com/settings/tokens.
 5. **No database** — Entirely CSV-based; no Postgres/DB to deploy.
@@ -118,9 +118,9 @@ test (ubuntu-latest, Python 3.11) — NO pip cache
 
 - [ ] Rotate GitHub PATs (Settings → Developer settings → Personal access tokens)
 - [ ] `coderabbit auth login` (interactive)
-- [ ] Deploy to Streamlit Cloud (share.streamlit.io → `dashboard/app.py`)
-- [ ] Update `keep-awake.yml` cron URL if Streamlit assigns a new subdomain
-- [ ] Verify dashboard loads all 5 nav pages without exceptions
+- [x] **DONE** — Deploy to Streamlit Cloud → `https://zomato-refund-fraud-analytics-3xu24nq5hwbml78hkyirje.streamlit.app/` (verified 303→auth)
+- [x] **DONE** — `keep-awake.yml` already has correct URL (no update needed)
+- [ ] Verify dashboard loads all 5 nav pages without exceptions (manual check)
 - [ ] Verify "Investigation" tab AI assist button works (runs `ai_investigator.py`)
 
 ---
