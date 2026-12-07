@@ -1,0 +1,354 @@
+/* FoodTrust Main Stylesheet
+   Imports all CSS modules in correct order
+*/
+
+@import "variables.css";
+@import "components.css";
+
+/* ─── Streamlit Overrides ─── */
+/* Make Streamlit play nice with our design system */
+
+.stApp {
+  background: var(--color-bg) !important;
+  font-family: var(--font-stack) !important;
+}
+
+/* Header / Toolbar */
+header[data-testid="stHeader"] {
+  background: transparent !important;
+  height: 0 !important;
+}
+
+.stToolbar { display: none !important; }
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+  background: var(--color-surface) !important;
+  border-right: 1px solid var(--color-border) !important;
+  width: var(--sidebar-width) !important;
+  min-width: var(--sidebar-width) !important;
+  max-width: var(--sidebar-width) !important;
+}
+
+section[data-testid="stSidebar"] > div {
+  padding: var(--space-4) !important;
+}
+
+/* Sidebar content */
+section[data-testid="stSidebar"] .stMarkdown {
+  color: var(--color-text-primary) !important;
+}
+
+/* Main content area */
+.main .block-container {
+  padding: var(--space-5) var(--space-6) !important;
+  max-width: 1400px !important;
+}
+
+/* Streamlit buttons */
+.stButton > button {
+  background: var(--color-surface) !important;
+  color: var(--color-text-primary) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) !important;
+  padding: var(--space-2) var(--space-4) !important;
+  font-size: var(--text-body-sm-size) !important;
+  font-weight: 600 !important;
+  font-family: var(--font-stack) !important;
+  transition: all var(--motion-fast) !important;
+}
+
+.stButton > button:hover {
+  background: var(--color-surface-hover) !important;
+  border-color: var(--color-border-strong) !important;
+  color: var(--color-text-primary) !important;
+}
+
+.stButton > button:focus-visible {
+  outline: 2px solid var(--color-primary) !important;
+  outline-offset: 2px !important;
+}
+
+.stButton > button[kind="primary"] {
+  background: var(--color-primary) !important;
+  color: var(--color-text-inverse) !important;
+  border-color: var(--color-primary) !important;
+}
+
+.stButton > button[kind="primary"]:hover {
+  background: var(--color-primary-hover) !important;
+  border-color: var(--color-primary-hover) !important;
+}
+
+/* Selectbox */
+.stSelectbox > div > div {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) !important;
+}
+
+.stSelectbox > div > div:focus-within {
+  border-color: var(--color-primary) !important;
+  box-shadow: var(--shadow-focus) !important;
+}
+
+/* Multiselect */
+.stMultiSelect > div > div {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) !important;
+}
+
+/* Date input */
+.stDateInput > div > div > input {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) !important;
+  color: var(--color-text-primary) !important;
+  font-family: var(--font-stack) !important;
+  font-size: var(--text-body-sm-size) !important;
+}
+
+/* Dataframe */
+.stDataFrame {
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) !important;
+  overflow: hidden !important;
+}
+
+.stDataFrame [data-testid="stDataFrameContainer"] {
+  border-radius: var(--radius-md) !important;
+}
+
+/* Metric */
+[data-testid="stMetric"] {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-lg) !important;
+  padding: var(--space-4) var(--space-5) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+[data-testid="stMetricLabel"] {
+  font-size: var(--text-micro-size) !important;
+  font-weight: var(--text-micro-weight) !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--color-text-muted) !important;
+}
+
+[data-testid="stMetricValue"] {
+  font-size: 28px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--color-text-primary) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+[data-testid="stMetricDelta"] {
+  font-size: var(--text-caption-size) !important;
+  font-weight: 600 !important;
+}
+
+/* Expander */
+.streamlit-expanderHeader {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) !important;
+  font-weight: 600 !important;
+  color: var(--color-text-primary) !important;
+}
+
+.streamlit-expanderContent {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-top: none !important;
+  border-radius: 0 0 var(--radius-md) var(--radius-md) !important;
+}
+
+/* Tabs */
+.stTabs [data-baseweb="tab-list"] {
+  gap: var(--space-2) !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  padding-bottom: var(--space-3) !important;
+}
+
+.stTabs [data-baseweb="tab"] {
+  padding: var(--space-2) var(--space-4) !important;
+  font-size: var(--text-label-size) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+  text-transform: uppercase !important;
+  background: var(--color-surface) !important;
+  color: var(--color-text-secondary) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) !important;
+  transition: all var(--motion-fast) !important;
+}
+
+.stTabs [data-baseweb="tab"]:hover {
+  background: var(--color-surface-hover) !important;
+  border-color: var(--color-border-strong) !important;
+  color: var(--color-text-primary) !important;
+}
+
+.stTabs [aria-selected="true"] {
+  background: var(--color-primary) !important;
+  color: var(--color-text-inverse) !important;
+  border-color: var(--color-primary) !important;
+}
+
+/* Download button */
+.stDownloadButton > button {
+  background: var(--color-surface) !important;
+  color: var(--color-text-primary) !important;
+  border: 1px solid var(--color-border) !important;
+}
+
+.stDownloadButton > button:hover {
+  background: var(--color-surface-hover) !important;
+  border-color: var(--color-border-strong) !important;
+}
+
+/* Checkbox */
+.stCheckbox > label {
+  color: var(--color-text-primary) !important;
+  font-size: var(--text-body-sm-size) !important;
+}
+
+/* Radio */
+.stRadio > label {
+  color: var(--color-text-primary) !important;
+  font-size: var(--text-body-sm-size) !important;
+}
+
+/* Slider */
+.stSlider > div > div > div > div {
+  background: var(--color-primary) !important;
+}
+
+/* Progress */
+.stProgress > div > div > div > div {
+  background: var(--color-primary) !important;
+}
+
+/* Spinner */
+.stSpinner > div {
+  border-top-color: var(--color-primary) !important;
+}
+
+/* Alert / Info / Warning / Error */
+.stAlert {
+  border-radius: var(--radius-md) !important;
+  border: 1px solid !important;
+}
+
+.stAlert[data-baseweb="notification"] {
+  background: var(--color-surface) !important;
+  color: var(--color-text-primary) !important;
+}
+
+/* Markdown */
+.stMarkdown {
+  color: var(--color-text-primary) !important;
+}
+
+.stMarkdown h1,
+.stMarkdown h2,
+.stMarkdown h3,
+.stMarkdown h4 {
+  color: var(--color-text-primary) !important;
+}
+
+.stMarkdown code {
+  background: var(--color-surface-hover) !important;
+  color: var(--color-primary) !important;
+  padding: 2px 6px !important;
+  border-radius: var(--radius-sm) !important;
+  font-size: 0.9em !important;
+}
+
+.stMarkdown pre {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) !important;
+  padding: var(--space-3) !important;
+}
+
+.stMarkdown pre code {
+  background: transparent !important;
+  padding: 0 !important;
+  color: var(--color-text-primary) !important;
+}
+
+/* Plotly chart container */
+.js-plotly-plot {
+  border-radius: var(--radius-sm) !important;
+  overflow: hidden !important;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-border-strong);
+}
+
+/* Selection */
+::selection {
+  background: rgba(47, 129, 247, 0.2);
+  color: var(--color-text-primary);
+}
+
+/* ─── Print Styles ─── */
+@media print {
+  .skip-link,
+  .nav-bar,
+  .nav-hamburger,
+  .filter-bar,
+  .page-actions,
+  .chart-actions,
+  .stButton,
+  .stDownloadButton,
+  .stSelectbox,
+  .stDateInput,
+  .stCheckbox,
+  .stRadio,
+  .stSlider,
+  .stSpinner,
+  .stToolbar,
+  header[data-testid="stHeader"],
+  section[data-testid="stSidebar"] {
+    display: none !important;
+  }
+
+  .main .block-container {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  .kpi-card,
+  .chart-card,
+  .table-wrapper,
+  .page-header,
+  .insight-banner,
+  .footer {
+    break-inside: avoid;
+    box-shadow: none !important;
+    border-color: #ccc !important;
+  }
+}
