@@ -119,6 +119,26 @@ CHART_TIER_MAP = {
     "Low": COLOR_SUCCESS,
 }
 
+PLOTLY_THEME = dict(
+    template="plotly_white",
+    height=360,
+    margin=dict(l=56, r=32, t=62, b=52),
+    title_font=dict(size=15, color="#1E3A8A", family="'Fira Code', 'Fira Sans', system-ui, sans-serif"),
+    font=dict(family="'Fira Code', 'Fira Sans', system-ui, sans-serif", size=12, color="#334155"),
+    paper_bgcolor="rgba(0,0,0,0)",
+    plot_bgcolor="rgba(0,0,0,0)",
+    hoverlabel=dict(bgcolor="#FFFFFF", font_size=12, font_color="#1E3A8A", bordercolor="#DBEAFE", font_family="'Fira Code', system-ui, sans-serif"),
+    hovermode="closest",
+    xaxis=dict(gridcolor="#DBEAFE", zerolinecolor="#DBEAFE", showgrid=True, title_font=dict(color="#334155"), tickfont=dict(color="#334155", size=11), automargin=True),
+    yaxis=dict(gridcolor="#DBEAFE", zerolinecolor="#DBEAFE", showgrid=True, title_font=dict(color="#334155"), tickfont=dict(color="#334155", size=11), automargin=True),
+    legend=dict(bgcolor="rgba(255,255,255,0.95)", bordercolor="#DBEAFE", borderwidth=1, font=dict(color="#334155", size=11)),
+    colorway=[COLOR_PRIMARY, COLOR_ACCENT, COLOR_WARNING, COLOR_SUCCESS, COLOR_INFO, "#7C3AED", "#EC4899", "#F59E0B"],
+    color_discrete_map={"High": COLOR_ACCENT, "Medium": COLOR_WARNING, "Low": COLOR_SUCCESS},
+)
+
+# ─── Volume Bands (from kpi_engine) ───
+BAND_LABELS = ["1-2 orders", "3-5 orders", "6-10 orders", "11-20 orders", "21+ orders"]
+
 # ─── Icons (emoji for now, replace with SVG later) ───
 ICON_LOGO = "FT"
 ICON_ORDERS = "🛒"

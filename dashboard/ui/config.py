@@ -178,18 +178,19 @@ ICONS = {
 def _inr(value: float, decimals: int = 0) -> str:
     """Format currency with Indian digit grouping (₹9,74,344)."""
     negative = value < 0
-    value = abs(value)
-    s = f"{value:,.{decimals}f}"
-    parts = s.split(".")
-    whole = parts[0]
+    text = f"{abs(value):.{decimals}f}"
+    whole, _, frac = text.partition(".")
     if len(whole) > 3:
-        last3 = whole[-3:]
-        rest = whole[:-3]
-        whole = ",".join([rest[i:i+2] for i in range(0, len(rest), 2)][::-1])[::-1] + "," + last3
-    result = f"₹{whole}"
-    if decimals:
-        result += "." + parts[1]
-    return f"-{result}" if negative else result
+        head, tail = whole[:-3], whole[-3:]
+        groups = []
+        while len(head) > 2:
+            groups.insert(0, head[-2:])
+            head = head[:-2]
+        if head:
+            groups.insert(0, head)
+        whole = ",".join(groups + [tail])
+    sign = "-" if negative else ""
+    return f"{sign}₹{whole}" + (f".{frac}" if frac else "")
 
 def format_pct(value: float, decimals: int = 1) -> str:
     """Format percentage."""

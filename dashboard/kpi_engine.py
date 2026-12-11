@@ -53,13 +53,18 @@ def customer_base(orders: pd.DataFrame) -> pd.DataFrame:
 
 
 def band_baselines(customers: pd.DataFrame) -> pd.DataFrame:
-    """Per-band refund-rate P95 — the 'normal for their volume' threshold."""
-    return (
+    """Per-band refund-rate P95 and median — the 'normal for their volume' threshold."""
+    p95 = (
         customers.groupby("Volume_Band")["Refund_Rate"]
         .quantile(0.95)
         .rename("Band_P95_Refund_Rate")
-        .reset_index()
     )
+    median = (
+        customers.groupby("Volume_Band")["Refund_Rate"]
+        .quantile(0.50)
+        .rename("Band_Median_Refund_Rate")
+    )
+    return pd.concat([p95, median], axis=1).reset_index()
 
 
 def band_refund_rates(orders: pd.DataFrame, band_source: pd.DataFrame | None = None) -> pd.DataFrame:
