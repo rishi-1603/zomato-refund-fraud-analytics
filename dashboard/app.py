@@ -811,7 +811,9 @@ def render_chart_card(title, fig, description="", insight="", height=360, key=No
             trace.marker.color = tier_colors[trace.name]
 
     desc_id = f"chart-desc-{key}" if key else None
-    st.markdown(f'<div class="chart-card" role="img" aria-labelledby="{f"chart-title-{key}" if key else ""}" aria-describedby="{desc_id or ""}"><div class="chart-header"><h3 class="chart-title" id="{f"chart-title-{key}" if key else ""}">{title}</h3></div><p class="chart-description" id="{desc_id or ""}">{description}</p><div class="plotly-container" style="height: {height}px;"></div>{f"<p class=\"chart-insight\">{insight}</p>" if insight else ""}</div>', unsafe_allow_html=True)
+    title_id = f"chart-title-{key}" if key else ""
+    insight_html = f'<p class="chart-insight">{insight}</p>' if insight else ""
+    st.markdown(f'<div class="chart-card" role="img" aria-labelledby="{title_id}" aria-describedby="{desc_id or ""}"><div class="chart-header"><h3 class="chart-title" id="{title_id}">{title}</h3></div><p class="chart-description" id="{desc_id or ""}">{description}</p><div class="plotly-container" style="height: {height}px;"></div>{insight_html}</div>', unsafe_allow_html=True)
     st.plotly_chart(fig, use_container_width=True, key=key)
 
 def render_tier_badge_inline(tier):

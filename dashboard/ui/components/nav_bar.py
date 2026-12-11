@@ -76,6 +76,12 @@ def NavBar(
     # Mobile Drawer
     is_open = st.session_state.get(f"{drawer_key}_open", False)
     drawer_class = "nav-drawer open" if is_open else "nav-drawer"
+    drawer_items_html = "".join(
+        '<li><button class="nav-drawer-item {}" onclick="selectNav({}, \'{}\')">{}</button></li>'.format(
+            "active" if i == active else "", i, key, item.icon + " " + item.label
+        )
+        for i, item in enumerate(items)
+    )
 
     st.markdown(
         f"""
@@ -90,7 +96,7 @@ def NavBar(
                 </button>
             </div>
             <ul class="nav-drawer-list">
-                {''.join(f'<li><button class="nav-drawer-item {"active" if i == active else ""}" onclick="selectNav({i}, \'{key}\')">{item.icon} {item.label}</button></li>' for i, item in enumerate(items))}
+                {drawer_items_html}
             </ul>
         </div>
         <div class="nav-drawer-overlay" onclick="toggleDrawer('{drawer_key}')" style="display: {'block' if is_open else 'none'};"></div>
