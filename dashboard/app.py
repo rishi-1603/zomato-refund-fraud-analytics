@@ -1341,6 +1341,10 @@ def page_refunds(orders, suspects, all_orders):
         .reset_index()
     )
     cust_bands["Volume_Band"] = cust_bands["Total_Orders"].apply(volume_band)
+    # Restrict heatmap population to the current city/band scope while keeping
+    # full-history band assignments (orders is already filtered by city/band).
+    in_scope_customers = set(orders["Customer_ID"].unique())
+    cust_bands = cust_bands[cust_bands["Customer_ID"].isin(in_scope_customers)]
     heat = (
         cust_bands.groupby(["City", "Volume_Band"])
         .agg(customers=("Customer_ID", "nunique"))
@@ -1555,9 +1559,6 @@ def page_risk_review(all_suspects: pd.DataFrame, filtered: pd.DataFrame):
     if st.session_state.get("ai_run_customer"):
         st.session_state.pop("ai_run_customer", None)
 
-    run_button_clicked = st.session_state.get("ai_inv_run_clicked", False)
-    st.session_state["ai_inv_run_clicked"] = False
-
     # Cooldown to prevent API hammering
     cooldown_key = "ai_inv_cooldown"
     cooldown_seconds = 3
@@ -1565,13 +1566,11 @@ def page_risk_review(all_suspects: pd.DataFrame, filtered: pd.DataFrame):
     import time as _time
     can_run = (_time.time() - last_run) >= cooldown_seconds
 
+    run_button_clicked = st.button("Run AI Investigation", key="ai_inv_run", disabled=not can_run or not run_customer)
+
     should_investigate = bool(run_customer) and (run_button_clicked or st.session_state.get("ai_run_customer_pending", False))
     if should_investigate:
         st.session_state["ai_run_customer_pending"] = False
-
-    if st.button("Run AI Investigation", key="ai_inv_run", disabled=not can_run or not run_customer):
-        st.session_state["ai_inv_run_clicked"] = True
-        should_investigate = True
 
     if should_investigate and can_run and run_customer:
         st.session_state[cooldown_key] = _time.time()
