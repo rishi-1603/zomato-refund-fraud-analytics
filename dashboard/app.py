@@ -175,6 +175,61 @@ PLOTLY_LAYOUT = dict(
     ],
 )
 
+# ─── Dark Plotly Layout ───
+DARK_PLOTLY_LAYOUT = dict(
+    template="plotly_dark",
+    height=360,
+    margin=dict(l=56, r=32, t=62, b=52),
+    title_font=dict(size=15, color="#E6EDF3", family="'Fira Code', 'Fira Sans', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif"),
+    font=dict(family="'Fira Code', 'Fira Sans', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif", size=12, color="#9CA3AF"),
+    paper_bgcolor="rgba(0,0,0,0)",
+    plot_bgcolor="rgba(0,0,0,0)",
+    hoverlabel=dict(
+        bgcolor="#161B22",
+        font_size=12,
+        font_color="#E6EDF3",
+        bordercolor="#30363D",
+        font_family="'Fira Code', 'Fira Sans', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif"
+    ),
+    hovermode="closest",
+    xaxis=dict(
+        gridcolor="#30363D",
+        zerolinecolor="#30363D",
+        showgrid=True,
+        title_font=dict(color="#9CA3AF"),
+        tickfont=dict(color="#9CA3AF", size=11),
+        automargin=True
+    ),
+    yaxis=dict(
+        gridcolor="#30363D",
+        zerolinecolor="#30363D",
+        showgrid=True,
+        title_font=dict(color="#9CA3AF"),
+        tickfont=dict(color="#9CA3AF", size=11),
+        automargin=True
+    ),
+    legend=dict(
+        bgcolor="rgba(22,27,34,0.95)",
+        bordercolor="#30363D",
+        borderwidth=1,
+        font=dict(color="#E6EDF3", size=11),
+    ),
+    colorway=[
+        "#58A6FF",      # primary (blue)
+        "#D29922",      # accent (amber)
+        "#D29922",      # warning (amber)
+        "#3FB950",      # success (green)
+        "#79C0FF",      # info (cyan)
+        "#A78BFA",      # violet
+        "#F85149",      # pink/red
+        "#F59E0B",      # amber
+    ],
+)
+
+def _plotly_layout(theme: str = "light") -> dict:
+    """Return the Plotly layout for the current theme."""
+    return DARK_PLOTLY_LAYOUT if theme == "dark" else PLOTLY_LAYOUT
+
 TIER_COLORS = {
     "High": {"text": "#DC2626", "bg": "#FEF2F2", "border": "#FECACA"},
     "Medium": {"text": "#D97706", "bg": "#FEF3C7", "border": "#FDE68A"},
@@ -653,6 +708,23 @@ def setup_page() -> None:
     st.set_page_config(**PAGE_CONFIG)
     inject_css()
     st.markdown('<a href="#main-content" class="skip-link">Skip to main content</a>', unsafe_allow_html=True)
+    # Theme persistence (light/dark). Default light; stored in session state.
+    if "theme" not in st.session_state:
+        st.session_state.theme = "light"
+    _dark = st.session_state.theme == "dark"
+    st.markdown(
+        f"""
+        <script>
+        (function() {{
+            const app = document.querySelector('.stApp');
+            if (app) {{
+                app.classList.toggle('dark', {str(_dark).lower()});
+            }}
+        }})();
+        </script>
+        """,
+        unsafe_allow_html=True,
+    )
 
 # ─── Constants ───
 RISK_WEIGHTS = {
@@ -799,7 +871,13 @@ def render_tier_badge(tier, size="md"):
     st.markdown(f'<span class="tier-badge {tier.lower()} tier-badge-{size}" style="color: {c["text"]}; background: {c["bg"]}; border-color: {c["border"]}; {style}"><span aria-hidden="true">{icon}</span> <span>{tier.upper()}</span></span>', unsafe_allow_html=True)
 
 def render_chart_card(title, fig, description="", insight="", height=360, key=None):
-    fig.update_layout(template="plotly_white", height=height, margin=dict(l=56, r=32, t=62, b=52), title_font=dict(size=15, color="#1E3A8A", family="'Fira Code', 'Fira Sans', system-ui, sans-serif"), font=dict(family="'Fira Code', 'Fira Sans', system-ui, sans-serif", size=12, color="#334155"), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", hoverlabel=dict(bgcolor="#FFFFFF", font_size=12, font_color="#1E3A8A", bordercolor="#DBEAFE", font_family="'Fira Code', system-ui, sans-serif"), hovermode="closest", xaxis=dict(gridcolor="#DBEAFE", zerolinecolor="#DBEAFE", showgrid=True, title_font=dict(color="#334155"), tickfont=dict(color="#334155", size=11), automargin=True), yaxis=dict(gridcolor="#DBEAFE", zerolinecolor="#DBEAFE", showgrid=True, title_font=dict(color="#334155"), tickfont=dict(color="#334155", size=11), automargin=True), legend=dict(bgcolor="rgba(255,255,255,0.95)", bordercolor="#DBEAFE", borderwidth=1, font=dict(color="#334155", size=11)), colorway=["#1E40AF", "#D97706", "#D97706", "#059669", "#0891B2", "#7C3AED", "#EC4899", "#F59E0B"])
+    _layout = _plotly_layout(st.session_state.get("theme", "light"))
+    fig.update_layout(template=_layout["template"], height=height, margin=_layout["margin"],
+        title_font=_layout["title_font"], font=_layout["font"],
+        paper_bgcolor=_layout["paper_bgcolor"], plot_bgcolor=_layout["plot_bgcolor"],
+        hoverlabel=_layout["hoverlabel"], hovermode=_layout["hovermode"],
+        xaxis=_layout["xaxis"], yaxis=_layout["yaxis"], legend=_layout["legend"],
+        colorway=_layout["colorway"])
     fig.update_layout(title=dict(text=title, font=dict(size=15, color="#1E3A8A")), height=height)
     if not fig.layout.xaxis.title.text: fig.update_xaxes(title_text="")
     if not fig.layout.yaxis.title.text: fig.update_yaxes(title_text="")
@@ -889,6 +967,12 @@ def main():
           <div><div style="font-size:14px;font-weight:800;color:var(--color-text-primary);line-height:1.2;">FoodTrust</div><div style="font-size:11px;color:var(--color-text-muted);margin-top:2px;">Refund &amp; Trust Intelligence</div></div>
         </div>
         """, unsafe_allow_html=True)
+
+        # ─── Theme toggle ───
+        _theme_label = "🌙 Dark mode" if st.session_state.theme == "light" else "☀️ Light mode"
+        if st.button(_theme_label, key="theme_toggle", use_container_width=True, help="Switch between light and dark enterprise themes."):
+            st.session_state.theme = "dark" if st.session_state.theme == "light" else "light"
+            st.rerun()
 
         st.markdown(f"""
         <div style="font-size:11px;color:var(--color-text-muted);background:var(--color-bg);border:1px solid var(--color-border);border-radius:8px;padding:8px 10px;margin-bottom:12px;line-height:1.5;">
@@ -1050,7 +1134,7 @@ def page_executive(orders, suspects, truth, metric_defs):
     if len(m):
         peak_idx = m["refund_rate"].idxmax()
         fig_trend.add_annotation(x=m.loc[peak_idx, "Order_Date"], y=m.loc[peak_idx, "refund_rate"], text=f"Peak {m.loc[peak_idx, 'refund_rate']:.1f}%", showarrow=True, arrowhead=2, ax=0, ay=-30, font=dict(color="#D97706", size=11), secondary_y=True)
-    fig_trend.update_layout(title="Monthly order volume vs refund rate (observed data)", **PLOTLY_LAYOUT, bargap=0.25)
+    fig_trend.update_layout(title="Monthly order volume vs refund rate (observed data)", **_plotly_layout(st.session_state.get("theme", "light")), bargap=0.25)
     fig_trend.update_yaxes(title_text="Orders", secondary_y=False)
     fig_trend.update_yaxes(title_text="Refund rate (%)", secondary_y=True)
 
@@ -1063,7 +1147,7 @@ def page_executive(orders, suspects, truth, metric_defs):
         else:
             fig = px.bar(reasons, y="Reason", x="count", orientation="h", title="Refund reasons, ranked")
             fig.update_traces(marker_color="#7C3AED", text=reasons["count"], textposition="inside", insidetextanchor="end", textfont=dict(color="white", size=12))
-            fig.update_layout(**PLOTLY_LAYOUT)
+            fig.update_layout(**_plotly_layout(st.session_state.get("theme", "light")))
             render_chart_card("Refund reasons, ranked", fig, insight="Top reason drives majority of refunds.")
 
     with right:
@@ -1072,7 +1156,7 @@ def page_executive(orders, suspects, truth, metric_defs):
         city = city.sort_values("orders", ascending=False)
         fig = px.bar(city, x="City", y="orders", color="refund_rate", color_continuous_scale=["#1E3A8A", "#1E40AF", "#FCA5A5"], title="Orders by city type (colour = refund rate)", text="orders", hover_data=["refunds", "refund_rate"])
         fig.update_traces(textposition="outside", marker_line_width=0)
-        fig.update_layout(**PLOTLY_LAYOUT, yaxis_title="Orders")
+        fig.update_layout(**_plotly_layout(st.session_state.get("theme", "light")), yaxis_title="Orders")
         fig.update_coloraxes(colorbar_title="Refund rate (%)")
         render_chart_card("Orders by city type", fig, insight="Volume and refund rate vary by city tier.")
 
@@ -1081,7 +1165,7 @@ def page_executive(orders, suspects, truth, metric_defs):
     with tier_left:
         tier_counts = suspects["Risk_Tier"].value_counts().reindex(["Low", "Medium", "High"]).fillna(0).astype(int)
         fig = px.bar(tier_counts.rename_axis("Tier").reset_index(name="Flagged accounts"), x="Tier", y="Flagged accounts", color="Tier", category_orders={"Tier": ["Low", "Medium", "High"]}, color_discrete_map={"Low": "#059669", "Medium": "#D97706", "High": "#DC2626"}, title="Flagged pool by risk tier", text="Flagged accounts")
-        fig.update_layout(**PLOTLY_LAYOUT)
+        fig.update_layout(**_plotly_layout(st.session_state.get("theme", "light")))
         fig.update_traces(textposition="outside", marker_line_width=0)
         render_chart_card("Flagged pool by risk tier", fig, description="Distribution of flagged accounts across risk tiers.", insight="Medium tier dominates — focus review capacity there.")
 
@@ -1157,14 +1241,14 @@ def page_refunds(orders, suspects, all_orders):
     fig_conc.add_trace(go.Scatter(x=[0, 100], y=[0, 100], mode="lines", line=dict(color="#64748B", width=1, dash="dash"), name="Perfect equality"))
     fig_conc.add_annotation(x=k50, y=50, text=f"50% at top {k50}%", showarrow=True, arrowhead=2, ax=0, ay=-30, font=dict(color="#D97706", size=11))
     fig_conc.add_annotation(x=k80, y=80, text=f"80% at top {k80}%", showarrow=True, arrowhead=2, ax=0, ay=-30, font=dict(color="#DC2626", size=11))
-    fig_conc.update_layout(**PLOTLY_LAYOUT, xaxis_title="Top % of customers", yaxis_title="Cumulative % of refund value")
+    fig_conc.update_layout(**_plotly_layout(st.session_state.get("theme", "light")), xaxis_title="Top % of customers", yaxis_title="Cumulative % of refund value")
     render_chart_card("Refund value concentration (Pareto / Lorenz)", fig_conc, description="X-axis: top % of customers. Y-axis: cumulative % of refund value. Diagonal = perfect equality.", insight=f"Top {k10}% of customers drive {cum[k10 - 1]:.1f}% of refund value.")
 
     # Refund amount distribution
     left, right = st.columns(2)
     with left:
         fig = px.histogram(orders, x="Refund_Amount", nbins=50, title="Refund amount distribution", labels={"Refund_Amount": "Refund amount (₹)", "count": "Frequency"})
-        fig.update_layout(**PLOTLY_LAYOUT)
+        fig.update_layout(**_plotly_layout(st.session_state.get("theme", "light")))
         render_chart_card("Refund amount distribution", fig, description="Distribution of individual refund amounts.", insight="Most refunds are small; heavy tail indicates high-value outliers.")
     with right:
         reasons = orders[orders["Refund_Requested"] == True]["Refund_Reason"].value_counts().rename_axis("Reason").reset_index(name="count")
@@ -1173,7 +1257,7 @@ def page_refunds(orders, suspects, all_orders):
         else:
             fig = px.bar(reasons, y="Reason", x="count", orientation="h", title="Refund reasons, ranked")
             fig.update_traces(marker_color="#7C3AED", text=reasons["count"], textposition="inside", insidetextanchor="end", textfont=dict(color="white", size=12))
-            fig.update_layout(**PLOTLY_LAYOUT)
+            fig.update_layout(**_plotly_layout(st.session_state.get("theme", "light")))
             render_chart_card("Refund reasons, ranked", fig, insight="Top reason drives majority of refunds.")
 
     # Volume band analysis
@@ -1181,7 +1265,7 @@ def page_refunds(orders, suspects, all_orders):
     rates = band_refund_rates(orders)
     fig = px.bar(rates, x="Volume_Band", y="refund_rate", title="Refund rate by volume band", text="refund_rate", hover_data=["orders", "refunds"])
     fig.update_traces(texttemplate="%{text:.1f}%", textposition="outside", marker_color="#1E40AF")
-    fig.update_layout(**PLOTLY_LAYOUT, yaxis_title="Refund rate (%)")
+    fig.update_layout(**_plotly_layout(st.session_state.get("theme", "light")), yaxis_title="Refund rate (%)")
     render_chart_card("Refund rate by volume band", fig, description="Refund rate = refunded orders ÷ total orders in each band.", insight="Refund rate is relatively flat across volume bands — no single band dominates risk.")
 
     st.subheader("Volume band detail")
@@ -1193,9 +1277,53 @@ def page_refunds(orders, suspects, all_orders):
     city = city.sort_values("orders", ascending=False)
     fig = px.bar(city, x="City", y="orders", color="refund_rate", color_continuous_scale=["#1E3A8A", "#1E40AF", "#FCA5A5"], title="Orders by city type (colour = refund rate)", text="orders", hover_data=["refunds", "refund_rate"])
     fig.update_traces(textposition="outside", marker_line_width=0)
-    fig.update_layout(**PLOTLY_LAYOUT, yaxis_title="Orders")
+    fig.update_layout(**_plotly_layout(st.session_state.get("theme", "light")), yaxis_title="Orders")
     fig.update_coloraxes(colorbar_title="Refund rate (%)")
     render_chart_card("Orders by city type", fig, description="Bar height = total orders. Color = refund rate.", insight="Volume and refund rate vary by city tier.")
+
+    # Cohort analysis — refund rate by order month
+    st.subheader("Cohort analysis — refund rate by order month")
+    cohort = (
+        orders.assign(Month=orders["Order_Date"].dt.to_period("M").dt.to_timestamp())
+        .groupby("Month")
+        .agg(orders=("ID", "count"), refunds=("Refund_Requested", "sum"))
+        .reset_index()
+    )
+    cohort["refund_rate"] = (cohort["refunds"] / cohort["orders"] * 100).round(2)
+    fig_cohort = px.line(cohort, x="Month", y="refund_rate", markers=True,
+                         title="Refund rate by order month", labels={"refund_rate": "Refund rate (%)", "Month": "Order month"})
+    fig_cohort.update_traces(line_color="#58A6FF", line_width=3, marker=dict(size=8, color="#58A6FF"))
+    fig_cohort.update_layout(**_plotly_layout(st.session_state.get("theme", "light")), yaxis_title="Refund rate (%)")
+    _cohort_insight = (f"Highest refund rate month: {cohort.loc[cohort['refund_rate'].idxmax(), 'Month'].strftime('%b %Y')} at {cohort['refund_rate'].max():.1f}%."
+                       if len(cohort) else "No cohort data in scope.")
+    render_chart_card("Cohort: refund rate by order month", fig_cohort,
+        description="Refund rate per order-month cohort. Spikes indicate periods needing investigation focus.",
+        insight=_cohort_insight)
+
+    # City × Volume-band heatmap
+    st.subheader("City × Volume-band heatmap")
+    cust_bands = (
+        orders.groupby("Customer_ID")
+        .agg(Total_Orders=("ID", "count"), City=("City", "first"))
+        .reset_index()
+    )
+    cust_bands["Volume_Band"] = cust_bands["Total_Orders"].apply(volume_band)
+    heat = (
+        cust_bands.groupby(["City", "Volume_Band"])
+        .agg(customers=("Customer_ID", "nunique"))
+        .reset_index()
+    )
+    heat_pivot = heat.pivot(index="City", columns="Volume_Band", values="customers").fillna(0)
+    heat_pivot = heat_pivot.reindex(columns=BAND_LABELS, fill_value=0)
+    fig_heat = px.imshow(heat_pivot,
+                         title="Customers by city × volume band",
+                         color_continuous_scale="Blues",
+                         text_auto=True,
+                         aspect="auto")
+    fig_heat.update_layout(**_plotly_layout(st.session_state.get("theme", "light")), xaxis_title="Volume band", yaxis_title="City type")
+    render_chart_card("Heatmap: customers by city × volume band", fig_heat,
+        description="Count of customers at each city × volume-band intersection.",
+        insight="Shows where high-volume customers concentrate by city tier.")
 
     render_footer()
 
@@ -1282,7 +1410,7 @@ def page_risk_review(all_suspects: pd.DataFrame, filtered: pd.DataFrame):
             fig.add_trace(go.Bar(x=[b["band"]], y=[b["p95"]], name=b["band"],
                 marker_color="#58a6ff", text=f"P95: {b['p95']:.1f}%",
                 textposition="outside", showlegend=False))
-        fig.update_layout(**{**PLOTLY_LAYOUT, "height": 320},
+        fig.update_layout(**{**_plotly_layout(st.session_state.get("theme", "light")), "height": 320},
             xaxis_title="Order-volume band", yaxis_title="P95 refund rate (%)")
         st.plotly_chart(fig, width="stretch")
         st.caption(
@@ -1301,7 +1429,7 @@ def page_risk_review(all_suspects: pd.DataFrame, filtered: pd.DataFrame):
                          title="Flagged customers by city type",
                          color_discrete_sequence=["#58a6ff"], text="flagged")
             fig.update_traces(textposition="outside", texttemplate="%{x:,.0f}", cliponaxis=False)
-            fig.update_layout(**PLOTLY_LAYOUT, yaxis_title="", xaxis_title="Flagged customers")
+            fig.update_layout(**_plotly_layout(st.session_state.get("theme", "light")), yaxis_title="", xaxis_title="Flagged customers")
             left.plotly_chart(fig, width="stretch")
 
     with right:
@@ -1311,7 +1439,7 @@ def page_risk_review(all_suspects: pd.DataFrame, filtered: pd.DataFrame):
                          orientation="h", title="Top 20 by review priority score",
                          color="Risk_Tier", color_discrete_map={"Low": "#3fb950", "Medium": "#d29922", "High": "#f85149"},
                          hover_data=["Total_Orders", "Total_Refunds", "Refund_Rate"])
-            fig.update_layout(**PLOTLY_LAYOUT, yaxis_title="")
+            fig.update_layout(**_plotly_layout(st.session_state.get("theme", "light")), yaxis_title="")
             right.plotly_chart(fig, width="stretch")
 
     # Investigation table
@@ -1360,70 +1488,92 @@ def page_risk_review(all_suspects: pd.DataFrame, filtered: pd.DataFrame):
                            file_name="zomato_flagged_investigation_list.csv",
                            mime="text/csv", help="The current filtered scope — ready for the review workflow.")
 
-    # AI Investigation
-    with st.expander("🤖 AI Investigation — evidence-grounded customer analysis", expanded=False):
-        st.caption(
-            "Retrieve a customer's risk signals, refund history and volume-band comparison. "
-            "The numeric evidence is computed by the tools; optional AI narration is not validated and needs human review. "
-            "A flag is not a fraud determination."
-        )
-        inv_customer = st.selectbox(
-            "Select customer to investigate",
-            filtered["Customer_ID"].tolist() if len(filtered) else [],
-            key="ai_inv_customer",
-        )
-        # Cooldown to prevent API hammering
-        cooldown_key = "ai_inv_cooldown"
-        cooldown_seconds = 3
-        last_run = st.session_state.get(cooldown_key, 0)
-        import time as _time
-        can_run = (_time.time() - last_run) >= cooldown_seconds
-        btn_disabled = not can_run or not inv_customer
-        if st.button("Run AI Investigation", key="ai_inv_run", disabled=btn_disabled):
-            st.session_state[cooldown_key] = _time.time()
-            try:
-                try:
-                    from ai_investigator import investigate_with_llm
-                except ImportError:
-                    from dashboard.ai_investigator import investigate_with_llm
-                with st.spinner("Analyzing customer evidence..."):
-                    result = investigate_with_llm(inv_customer)
-                if not result.get("ok"):
-                    st.error(result.get("error", "Investigation failed."))
-                else:
-                    ev = result["evidence"]
-                    e1, e2, e3 = st.columns(3)
-                    with e1:
-                        st.markdown(f"**Review Priority Score:** {ev['risk']['risk_score']}")
-                        st.markdown(f"**Tier:** {ev['risk']['risk_tier']}")
-                        st.markdown(f"**Refund Rate:** {ev['risk']['refund_rate_pct']}%")
-                    with e2:
-                        st.markdown(f"**Refunds:** {ev['history']['refund_count']}")
-                        st.markdown(f"**Top Reason:** {ev['history'].get('most_repeated_reason', 'N/A')}")
-                        st.markdown(f"**Total Exposure:** ₹{ev['history']['total_refund_amount']:,.0f}")
-                    with e3:
-                        st.markdown(f"**Volume Band:** {ev['baseline']['volume_band']}")
-                        st.markdown(f"**Above Baseline:** {'Yes' if ev['baseline']['above_baseline'] else 'No'}")
-                        st.markdown(f"**Band P95:** {ev['baseline']['band_p95_threshold']}%")
+    # AI Investigation — evidence-grounded customer analysis (promoted to first-class panel)
+    st.subheader("🤖 AI Investigation — evidence-grounded customer analysis")
+    st.caption(
+        "Retrieve a customer's risk signals, refund history and volume-band comparison. "
+        "The numeric evidence is computed by deterministic tools; optional AI narration is not validated and needs human review. "
+        "A flag is not a fraud determination."
+    )
 
-                    explanation = result.get("explanation")
-                    if explanation:
-                        st.markdown("#### AI Investigation Summary")
-                        st.markdown(explanation)
-                    else:
-                        if result.get("llm_error"):
-                            st.warning("Optional AI narration unavailable; deterministic evidence remains available.")
-                        if result.get("note"):
-                            st.info("No AI key set — showing the raw numbers only. "
-                                   "Set OPENAI_API_KEY or GOOGLE_API_KEY to get the AI-written summary.")
-                        st.markdown("#### The raw numbers behind this")
-                        st.json(ev["risk"], expanded=False)
-                        st.json(ev["history"], expanded=False)
-                        st.json(ev["baseline"], expanded=False)
+    # Auto-investigate top customer button
+    c_auto, c_manual = st.columns([2, 1])
+    with c_auto:
+        if st.button("🔍 Auto-investigate top customer", key="ai_auto_investigate",
+                     help="Runs the full evidence package on the highest-priority flagged customer in the current scope.",
+                     disabled=not len(filtered)):
+            _top = filtered.sort_values("Fraud_Risk_Score", ascending=False).iloc[0]
+            st.session_state["ai_inv_customer"] = _top["Customer_ID"]
+            st.session_state["ai_run_customer"] = _top["Customer_ID"]
+            st.rerun()
+    with c_manual:
+        st.caption("Pick any customer below, or auto-investigate the top priority case.")
+
+    inv_customer = st.selectbox(
+        "Select customer to investigate",
+        filtered["Customer_ID"].tolist() if len(filtered) else [],
+        key="ai_inv_customer",
+        index=0 if (len(filtered) and "ai_inv_customer" not in st.session_state) else None,
+    )
+
+    # Determine which customer to run: manual select or auto-investigate
+    run_customer = st.session_state.get("ai_run_customer") or inv_customer
+    if st.session_state.get("ai_run_customer"):
+        st.session_state.pop("ai_run_customer", None)
+
+    # Cooldown to prevent API hammering
+    cooldown_key = "ai_inv_cooldown"
+    cooldown_seconds = 3
+    last_run = st.session_state.get(cooldown_key, 0)
+    import time as _time
+    can_run = (_time.time() - last_run) >= cooldown_seconds
+    btn_disabled = not can_run or not run_customer
+
+    if st.button("Run AI Investigation", key="ai_inv_run", disabled=btn_disabled):
+        st.session_state[cooldown_key] = _time.time()
+        try:
+            try:
+                from ai_investigator import investigate_with_llm
             except ImportError:
-                st.info("AI investigation module not available.")
-            except Exception:
-                st.error("Investigation could not complete. Review the data and try again.")
+                from dashboard.ai_investigator import investigate_with_llm
+            with st.spinner("Analyzing customer evidence..."):
+                result = investigate_with_llm(run_customer)
+            if not result.get("ok"):
+                st.error(result.get("error", "Investigation failed."))
+            else:
+                ev = result["evidence"]
+                e1, e2, e3 = st.columns(3)
+                with e1:
+                    st.markdown(f"**Review Priority Score:** {ev['risk']['risk_score']}")
+                    st.markdown(f"**Tier:** {ev['risk']['risk_tier']}")
+                    st.markdown(f"**Refund Rate:** {ev['risk']['refund_rate_pct']}%")
+                with e2:
+                    st.markdown(f"**Refunds:** {ev['history']['refund_count']}")
+                    st.markdown(f"**Top Reason:** {ev['history'].get('most_repeated_reason', 'N/A')}")
+                    st.markdown(f"**Total Exposure:** ₹{ev['history']['total_refund_amount']:,.0f}")
+                with e3:
+                    st.markdown(f"**Volume Band:** {ev['baseline']['volume_band']}")
+                    st.markdown(f"**Above Baseline:** {'Yes' if ev['baseline']['above_baseline'] else 'No'}")
+                    st.markdown(f"**Band P95:** {ev['baseline']['band_p95_threshold']}%")
+
+                explanation = result.get("explanation")
+                if explanation:
+                    st.markdown("#### AI Investigation Summary")
+                    st.markdown(explanation)
+                else:
+                    if result.get("llm_error"):
+                        st.warning("Optional AI narration unavailable; deterministic evidence remains available.")
+                    if result.get("note"):
+                        st.info("No AI key set — showing the raw numbers only. "
+                               "Set OPENAI_API_KEY or GOOGLE_API_KEY to get the AI-written summary.")
+                    st.markdown("#### The raw numbers behind this")
+                    st.json(ev["risk"], expanded=False)
+                    st.json(ev["history"], expanded=False)
+                    st.json(ev["baseline"], expanded=False)
+        except ImportError:
+            st.info("AI investigation module not available.")
+        except Exception:
+            st.error("Investigation could not complete. Review the data and try again.")
 
 
 def page_operations(filtered: pd.DataFrame, city_subset=None, band_subset=None, risk_tiers=None):

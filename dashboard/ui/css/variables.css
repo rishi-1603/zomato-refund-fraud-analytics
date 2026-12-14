@@ -135,20 +135,39 @@
   --chart-info: #0891B2;
 }
 
-/* ─── Dark Theme (future) ───
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #0D1117;
-    --color-surface: #161B22;
-    --color-border: #30363D;
-    --color-text-primary: #E6EDF3;
-    --color-primary: #58A6FF;
-    --color-accent: #F85149;
-    --color-warning: #D29922;
-    --color-success: #3FB950;
-  }
+/* ─── Dark Theme ─── */
+.stApp.dark {
+  --color-bg: #0D1117;
+  --color-surface: #161B22;
+  --color-surface-hover: #21262D;
+  --color-border: #30363D;
+  --color-border-strong: #8B949E;
+
+  --color-text-primary: #E6EDF3;
+  --color-text-secondary: #9CA3AF;
+  --color-text-muted: #6E7681;
+  --color-text-inverse: #0D1117;
+
+  --color-primary: #58A6FF;
+  --color-primary-hover: #3D8BFD;
+  --color-accent: #D29922;
+  --color-accent-soft: #3D2B16;
+  --color-warning: #D29922;
+  --color-warning-soft: #3D2B16;
+  --color-success: #3FB950;
+  --color-success-soft: #0D2C18;
+  --color-info: #79C0FF;
+
+  --tier-high-text: #FF7B72;
+  --tier-high-bg: #2D1A1A;
+  --tier-high-border: #FF7B72;
+  --tier-medium-text: #D29922;
+  --tier-medium-bg: #2D261A;
+  --tier-medium-border: #D29922;
+  --tier-low-text: #3FB950;
+  --tier-low-bg: #1A2D1A;
+  --tier-low-border: #3FB950;
 }
-*/
 
 /* ─── Reduced Motion ─── */
 @media (prefers-reduced-motion: reduce) {
