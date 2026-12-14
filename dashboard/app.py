@@ -712,19 +712,51 @@ def setup_page() -> None:
     if "theme" not in st.session_state:
         st.session_state.theme = "light"
     _dark = st.session_state.theme == "dark"
-    st.markdown(
-        f"""
-        <script>
-        (function() {{
-            const app = document.querySelector('.stApp');
-            if (app) {{
-                app.classList.toggle('dark', {str(_dark).lower()});
-            }}
-        }})();
-        </script>
-        """,
-        unsafe_allow_html=True,
-    )
+    # Apply dark theme via CSS variables on .stApp (Streamlit does not execute inline <script>).
+    if _dark:
+        st.markdown(
+            """
+            <style>
+            .stApp {
+              --color-bg: #0D1117 !important;
+              --color-surface: #161B22 !important;
+              --color-surface-hover: #21262D !important;
+              --color-border: #30363D !important;
+              --color-border-strong: #8B949E !important;
+              --color-text-primary: #E6EDF3 !important;
+              --color-text-secondary: #9CA3AF !important;
+              --color-text-muted: #6E7681 !important;
+              --color-text-inverse: #0D1117 !important;
+              --color-primary: #58A6FF !important;
+              --color-primary-hover: #3D8BFD !important;
+              --color-accent: #D29922 !important;
+              --color-accent-soft: #3D2B16 !important;
+              --color-warning: #D29922 !important;
+              --color-success: #3FB950 !important;
+              --color-success-soft: #0D2C18 !important;
+              --color-info: #79C0FF !important;
+              --tier-high-text: #FF7B72 !important;
+              --tier-high-bg: #2D1A1A !important;
+              --tier-high-border: #FF7B72 !important;
+              --tier-medium-text: #D29922 !important;
+              --tier-medium-bg: #2D261A !important;
+              --tier-medium-border: #D29922 !important;
+              --tier-low-text: #3FB950 !important;
+              --tier-low-bg: #1A2D1A !important;
+              --tier-low-border: #3FB950 !important;
+              background: #0D1117 !important;
+            }
+            .stApp .stMarkdown, .stApp .stMarkdown p, .stApp .stMarkdown div,
+            .stApp label, .stApp .stButton > button, .stApp .stSelectbox > div > div,
+            .stApp .stMetricLabel, .stApp .stMetricValue, .stApp .stMetricDelta { color: #E6EDF3 !important; }
+            .stApp .stMarkdown h1, .stApp .stMarkdown h2, .stApp .stMarkdown h3, .stApp .stMarkdown h4 { color: #E6EDF3 !important; }
+            .stApp .kpi-card, .stApp .chart-card, .stApp .page-header, .stApp .insight-banner,
+            .stApp .table-wrapper, .stApp .streamlit-expanderHeader, .stApp .streamlit-expanderContent { background: #161B22 !important; border-color: #30363D !important; }
+            .stApp section[data-testid="stSidebar"] { background: #161B22 !important; border-right-color: #30363D !important; }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
 
 # ─── Constants ───
 RISK_WEIGHTS = {
@@ -878,7 +910,7 @@ def render_chart_card(title, fig, description="", insight="", height=360, key=No
         hoverlabel=_layout["hoverlabel"], hovermode=_layout["hovermode"],
         xaxis=_layout["xaxis"], yaxis=_layout["yaxis"], legend=_layout["legend"],
         colorway=_layout["colorway"])
-    fig.update_layout(title=dict(text=title, font=dict(size=15, color="#1E3A8A")), height=height)
+    fig.update_layout(title=dict(text=title, font=_layout["title_font"]), height=height)
     if not fig.layout.xaxis.title.text: fig.update_xaxes(title_text="")
     if not fig.layout.yaxis.title.text: fig.update_yaxes(title_text="")
     
@@ -1300,10 +1332,11 @@ def page_refunds(orders, suspects, all_orders):
         description="Refund rate per order-month cohort. Spikes indicate periods needing investigation focus.",
         insight=_cohort_insight)
 
-    # City × Volume-band heatmap
+    # City × Volume-band heatmap — volume bands use full-history order counts,
+    # matching the global band filter contract (not filtered-scope counts).
     st.subheader("City × Volume-band heatmap")
     cust_bands = (
-        orders.groupby("Customer_ID")
+        all_orders.groupby("Customer_ID")
         .agg(Total_Orders=("ID", "count"), City=("City", "first"))
         .reset_index()
     )
@@ -1499,13 +1532,14 @@ def page_risk_review(all_suspects: pd.DataFrame, filtered: pd.DataFrame):
     # Auto-investigate top customer button
     c_auto, c_manual = st.columns([2, 1])
     with c_auto:
-        if st.button("🔍 Auto-investigate top customer", key="ai_auto_investigate",
+        auto_clicked = st.button("🔍 Auto-investigate top customer", key="ai_auto_investigate",
                      help="Runs the full evidence package on the highest-priority flagged customer in the current scope.",
-                     disabled=not len(filtered)):
+                     disabled=not len(filtered))
+        if auto_clicked:
             _top = filtered.sort_values("Fraud_Risk_Score", ascending=False).iloc[0]
             st.session_state["ai_inv_customer"] = _top["Customer_ID"]
             st.session_state["ai_run_customer"] = _top["Customer_ID"]
-            st.rerun()
+            st.session_state["ai_run_customer_pending"] = True
     with c_manual:
         st.caption("Pick any customer below, or auto-investigate the top priority case.")
 
@@ -1521,15 +1555,25 @@ def page_risk_review(all_suspects: pd.DataFrame, filtered: pd.DataFrame):
     if st.session_state.get("ai_run_customer"):
         st.session_state.pop("ai_run_customer", None)
 
+    run_button_clicked = st.session_state.get("ai_inv_run_clicked", False)
+    st.session_state["ai_inv_run_clicked"] = False
+
     # Cooldown to prevent API hammering
     cooldown_key = "ai_inv_cooldown"
     cooldown_seconds = 3
     last_run = st.session_state.get(cooldown_key, 0)
     import time as _time
     can_run = (_time.time() - last_run) >= cooldown_seconds
-    btn_disabled = not can_run or not run_customer
 
-    if st.button("Run AI Investigation", key="ai_inv_run", disabled=btn_disabled):
+    should_investigate = bool(run_customer) and (run_button_clicked or st.session_state.get("ai_run_customer_pending", False))
+    if should_investigate:
+        st.session_state["ai_run_customer_pending"] = False
+
+    if st.button("Run AI Investigation", key="ai_inv_run", disabled=not can_run or not run_customer):
+        st.session_state["ai_inv_run_clicked"] = True
+        should_investigate = True
+
+    if should_investigate and can_run and run_customer:
         st.session_state[cooldown_key] = _time.time()
         try:
             try:
@@ -1574,6 +1618,8 @@ def page_risk_review(all_suspects: pd.DataFrame, filtered: pd.DataFrame):
             st.info("AI investigation module not available.")
         except Exception:
             st.error("Investigation could not complete. Review the data and try again.")
+    elif should_investigate and not can_run:
+        st.info("Cooldown in effect — please wait a moment before running another investigation.")
 
 
 def page_operations(filtered: pd.DataFrame, city_subset=None, band_subset=None, risk_tiers=None):
