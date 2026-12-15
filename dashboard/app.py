@@ -914,8 +914,9 @@ def render_chart_card(title, fig, description="", insight="", height=360, key=No
     if not fig.layout.xaxis.title.text: fig.update_xaxes(title_text="")
     if not fig.layout.yaxis.title.text: fig.update_yaxes(title_text="")
     
-    # Apply tier colors to traces that have tier names
-    tier_colors = {"High": "#DC2626", "Medium": "#D97706", "Low": "#059669"}
+    # Apply tier colors to traces that have tier names (theme-aware)
+    _theme = st.session_state.get("theme", "light")
+    tier_colors = {"High": "#DC2626", "Medium": "#D97706", "Low": "#059669"} if _theme == "light" else {"High": "#f85149", "Medium": "#d29922", "Low": "#3fb950"}
     for trace in fig.data:
         if hasattr(trace, 'name') and trace.name in tier_colors:
             trace.marker.color = tier_colors[trace.name]
@@ -1524,7 +1525,7 @@ def page_risk_review(all_suspects: pd.DataFrame, filtered: pd.DataFrame):
                 "Last_Order_Date": lambda d: d.strftime("%d %b %Y"),
             })
         )
-        st.dataframe(styler, width="stretch", hide_index=True)
+        st.dataframe(styler, use_container_width=True, hide_index=True)
 
         _csv = tbl.to_csv(index=False).encode("utf-8")
         st.download_button("⬇ Download investigation list (CSV)", _csv,
@@ -1687,10 +1688,10 @@ def page_operations(filtered: pd.DataFrame, city_subset=None, band_subset=None, 
         c2.metric("Selected exposure", f"₹{record['evidence']['selected_historical_exposure_inr']:,.2f}")
         st.caption("Selected queue count, refund count and historical exposure: SQLite/pandas reconciliation PASS. Assumed recovery and costs are not validated by that check.")
         scenarios = pd.DataFrame([{'scenario': name, **record['scenarios'][name]} for name in ('low', 'base', 'high')])
-        st.dataframe(scenarios, hide_index=True, width="stretch")
+        st.dataframe(scenarios, hide_index=True, use_container_width=True)
         threshold = record['scenarios']['break_even_recovery_fraction']
         st.caption("Break-even assumed recoverable share: " + (f"{threshold:.1%}" if threshold is not None else "not available: selected exposure is zero"))
-        st.dataframe(st.session_state["refund_decision_queue"], hide_index=True, width="stretch")
+        st.dataframe(st.session_state["refund_decision_queue"], hide_index=True, use_container_width=True)
         b1, b2 = st.columns(2)
         b1.download_button("⬇ Download decision record (JSON)", json.dumps(record, indent=2, allow_nan=False).encode('utf-8'),
                            f"refund_decision_{record['scope']['scope_id'][:8]}.json", "application/json", key="dec_download_record")
