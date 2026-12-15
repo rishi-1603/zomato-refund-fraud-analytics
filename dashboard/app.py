@@ -1334,17 +1334,23 @@ def page_refunds(orders, suspects, all_orders):
 
     # City × Volume-band heatmap — volume bands use full-history order counts,
     # matching the global band filter contract (not filtered-scope counts).
+    # City is taken from the current city-filtered scope so multi-city customers
+    # are counted under the city they ordered in, not the first historical city.
     st.subheader("City × Volume-band heatmap")
     cust_bands = (
         all_orders.groupby("Customer_ID")
-        .agg(Total_Orders=("ID", "count"), City=("City", "first"))
+        .agg(Total_Orders=("ID", "count"))
         .reset_index()
     )
     cust_bands["Volume_Band"] = cust_bands["Total_Orders"].apply(volume_band)
-    # Restrict heatmap population to the current city/band scope while keeping
-    # full-history band assignments (orders is already filtered by city/band).
-    in_scope_customers = set(orders["Customer_ID"].unique())
-    cust_bands = cust_bands[cust_bands["Customer_ID"].isin(in_scope_customers)]
+    # Current-scope city per customer (orders is already city-filtered).
+    scope_city = (
+        orders.groupby("Customer_ID")["City"]
+        .agg(lambda s: s.mode().iloc[0] if len(s.mode()) else s.iloc[0])
+        .rename("City")
+        .reset_index()
+    )
+    cust_bands = cust_bands.merge(scope_city, on="Customer_ID", how="inner")
     heat = (
         cust_bands.groupby(["City", "Volume_Band"])
         .agg(customers=("Customer_ID", "nunique"))
