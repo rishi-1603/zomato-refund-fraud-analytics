@@ -1404,16 +1404,16 @@ def page_risk_review(all_suspects: pd.DataFrame, filtered: pd.DataFrame):
             note = (f"≥ P95 of flagged ({p95:.1f}) — extreme" if over else f"P95 of flagged: {p95:.1f}")
             meters += (
                 f'<div style="margin:10px 0;">'
-                f'<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#9ca3af;margin-bottom:4px;">'
-                f'<span>{name} <span style="color:#8b949e;">· weight {weight:.0%}</span></span>'
+                f'<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--color-text-secondary);margin-bottom:4px;">'
+                f'<span>{name} <span style="color:var(--color-text-muted);">· weight {weight:.0%}</span></span>'
                 f'<b>{text}</b></div>'
-                f'<div style="height:7px;border-radius:999px;background:#30363d;overflow:hidden;">'
-                f'<div class="meter-fill {fill}" style="height:100%;border-radius:999px;background:#58a6ff;'
-                f'{"background:linear-gradient(90deg,#d29922,#f85149);" if over else ""} width:{pct:.0f}%"></div></div>'
-                f'<div style="font-size:10px;color:#8b949e;margin-top:3px;font-variant-numeric:tabular-nums;">{note}</div>'
+                f'<div style="height:7px;border-radius:999px;background:var(--color-border);overflow:hidden;">'
+                f'<div class="meter-fill {fill}" style="height:100%;border-radius:999px;background:var(--color-primary);'
+                f'{"background:linear-gradient(90deg,var(--color-warning),var(--color-accent));" if over else ""} width:{pct:.0f}%"></div></div>'
+                f'<div style="font-size:10px;color:var(--color-text-muted);margin-top:3px;font-variant-numeric:tabular-nums;">{note}</div>'
                 f'</div>'
             )
-        st.markdown(f'<div style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px 16px;">{meters}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:10px;padding:14px 16px;">{meters}</div>', unsafe_allow_html=True)
         st.caption(
             "Each bar shows how extreme one score factor is, compared to the 95th percentile "
             "of flagged customers in the current view (0% = at peer P95, 100% = at or above P95). "
@@ -1455,7 +1455,7 @@ def page_risk_review(all_suspects: pd.DataFrame, filtered: pd.DataFrame):
                 textposition="outside", showlegend=False))
         fig.update_layout(**{**_plotly_layout(st.session_state.get("theme", "light")), "height": 320},
             xaxis_title="Order-volume band", yaxis_title="P95 refund rate (%)")
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, use_container_width=True)
         st.caption(
             "Normal refund rate (95th percentile) by order volume — what counts as "
             "'unusual' changes a lot with order count. A 50% rate on 2 orders is normal; "
@@ -1473,7 +1473,7 @@ def page_risk_review(all_suspects: pd.DataFrame, filtered: pd.DataFrame):
                          color_discrete_sequence=["#58a6ff"], text="flagged")
             fig.update_traces(textposition="outside", texttemplate="%{x:,.0f}", cliponaxis=False)
             fig.update_layout(**_plotly_layout(st.session_state.get("theme", "light")), yaxis_title="", xaxis_title="Flagged customers")
-            left.plotly_chart(fig, width="stretch")
+            left.plotly_chart(fig, use_container_width=True)
 
     with right:
         top20 = filtered.head(20).iloc[::-1]
@@ -1483,7 +1483,7 @@ def page_risk_review(all_suspects: pd.DataFrame, filtered: pd.DataFrame):
                          color="Risk_Tier", color_discrete_map={"Low": "#3fb950", "Medium": "#d29922", "High": "#f85149"},
                          hover_data=["Total_Orders", "Total_Refunds", "Refund_Rate"])
             fig.update_layout(**_plotly_layout(st.session_state.get("theme", "light")), yaxis_title="")
-            right.plotly_chart(fig, width="stretch")
+            right.plotly_chart(fig, use_container_width=True)
 
     # Investigation table
     st.subheader("Flagged customers — review list")
